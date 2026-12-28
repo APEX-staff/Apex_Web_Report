@@ -5,7 +5,7 @@ import path from 'path'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/Apex_Web_Report/',
+  base: '/',
   plugins: [
     react(),
     tailwindcss(),
