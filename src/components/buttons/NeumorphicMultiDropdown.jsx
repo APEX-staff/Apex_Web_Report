@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, Check } from 'lucide-react';
+import { ChevronDown, Check, Search, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 const NeumorphicMultiDropdown = ({
@@ -17,9 +17,11 @@ const NeumorphicMultiDropdown = ({
   const isDark = theme === 'DARK' || theme === 'GALAXY';
 
   const [open, setOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0, width: 200 });
   const triggerRef = useRef(null);
   const menuRef = useRef(null);
+  const searchInputRef = useRef(null);
 
   const selectedValues = Array.isArray(values)
     ? values
@@ -41,6 +43,14 @@ const NeumorphicMultiDropdown = ({
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [open]);
+
+  useEffect(() => {
+    if (open) {
+      setTimeout(() => searchInputRef.current?.focus(), 0);
+    } else {
+      setSearchTerm('');
+    }
   }, [open]);
 
   const toggleOpen = () => {
@@ -120,54 +130,105 @@ const NeumorphicMultiDropdown = ({
               padding: '10px',
               borderRadius: '5px'
             }}
-            className={`z-[9999] border shadow-2xl max-h-[300px] overflow-y-auto custom-scrollbar backdrop-blur-md ${
+            className={`z-[9999] border shadow-2xl backdrop-blur-md flex flex-col ${
               isDark
                 ? 'bg-slate-900/95 border-slate-700 text-slate-100'
                 : 'bg-white/95 border-slate-200 text-slate-800'
             }`}
           >
-            <button
-              type="button"
-              onClick={() => onChange && onChange([])}
-              style={{ padding: '6px 10px', borderRadius: '5px' }}
-              className={`w-full flex items-center justify-between text-[13px] font-bold transition-colors ${
-                selectedValues.length === 0
-                  ? 'text-indigo-500 bg-indigo-500/10'
-                  : 'hover:bg-indigo-500/5 text-[var(--text-muted)]'
-              }`}
-            >
-              <span>{allLabel || `ALL ${defaultLabel}`}</span>
-              {selectedValues.length === 0 && <Check size={14} className="text-indigo-500" />}
-            </button>
-            <div className="my-1 border-t border-[var(--border)]" />
-            {options.map((rawOpt) => {
-              const opt = getOptionObj(rawOpt);
-              const checked = selectedValues.includes(opt.value);
-              return (
+            {/* Search Box */}
+            <div className="relative mb-2 shrink-0 flex items-center">
+              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                onKeyDown={(e) => e.stopPropagation()}
+                placeholder=""
+                aria-label={`Search ${defaultLabel}`}
+                style={{ paddingLeft: '30px', paddingRight: '26px', height: '32px' }}
+                className={`w-full text-[13px] leading-[20px] font-semibold rounded border outline-none transition-colors ${
+                  isDark
+                    ? 'bg-slate-800/80 border-slate-700 text-slate-100 focus:border-indigo-500'
+                    : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-indigo-500'
+                }`}
+              />
+              {searchTerm && (
                 <button
-                  key={opt.value}
                   type="button"
-                  onClick={() => toggleValue(opt.value)}
-                  style={{ padding: '6px 10px', borderRadius: '5px' }}
-                  className={`w-full flex items-center gap-2.5 text-[13px] font-semibold transition-colors text-left ${
-                    checked
-                      ? 'bg-indigo-500/10 text-indigo-500 dark:text-indigo-300'
-                      : 'hover:bg-indigo-500/5'
-                  }`}
+                  onClick={() => {
+                    setSearchTerm('');
+                    searchInputRef.current?.focus();
+                  }}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                  title="Clear search"
                 >
-                  <span
-                    className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
-                      checked
-                        ? 'bg-indigo-500 border-indigo-500 text-white'
-                        : 'border-slate-400 dark:border-slate-600'
-                    }`}
-                  >
-                    {checked && <Check size={11} strokeWidth={3} />}
-                  </span>
-                  <span className="truncate">{opt.label}</span>
+                  <X size={13} />
                 </button>
-              );
-            })}
+              )}
+            </div>
+
+            <div className="max-h-[260px] overflow-y-auto custom-scrollbar">
+              <button
+                type="button"
+                onClick={() => onChange && onChange([])}
+                style={{ padding: '6px 10px', borderRadius: '5px' }}
+                className={`w-full flex items-center justify-between text-[13px] font-bold transition-colors ${
+                  selectedValues.length === 0
+                    ? 'text-indigo-500 bg-indigo-500/10'
+                    : 'hover:bg-indigo-500/5 text-[var(--text-muted)]'
+                }`}
+              >
+                <span>{allLabel || `ALL ${defaultLabel}`}</span>
+                {selectedValues.length === 0 && <Check size={14} className="text-indigo-500" />}
+              </button>
+              <div className="my-1 border-t border-[var(--border)]" />
+              {(() => {
+                const q = searchTerm.trim().toLowerCase();
+                const filteredOptions = options
+                  .map(getOptionObj)
+                  .filter(opt =>
+                    !q ||
+                    String(opt.label ?? '').toLowerCase().includes(q) ||
+                    String(opt.value ?? '').toLowerCase().includes(q)
+                  );
+                if (filteredOptions.length === 0) {
+                  return (
+                    <div className="py-3 text-center text-[12px] font-semibold text-[var(--text-muted)]">
+                      No matching options
+                    </div>
+                  );
+                }
+                return filteredOptions.map((opt) => {
+                  const checked = selectedValues.includes(opt.value);
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => toggleValue(opt.value)}
+                      style={{ padding: '6px 10px', borderRadius: '5px' }}
+                      className={`w-full flex items-center gap-2.5 text-[13px] font-semibold transition-colors text-left ${
+                        checked
+                          ? 'bg-indigo-500/10 text-indigo-500 dark:text-indigo-300'
+                          : 'hover:bg-indigo-500/5'
+                      }`}
+                    >
+                      <span
+                        className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
+                          checked
+                            ? 'bg-indigo-500 border-indigo-500 text-white'
+                            : 'border-slate-400 dark:border-slate-600'
+                        }`}
+                      >
+                        {checked && <Check size={11} strokeWidth={3} />}
+                      </span>
+                      <span className="truncate">{opt.label}</span>
+                    </button>
+                  );
+                });
+              })()}
+            </div>
           </div>,
           document.body
         )}

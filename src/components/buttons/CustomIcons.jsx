@@ -170,3 +170,13 @@ export const NetworkIcon = ({ size = 26 }) => (
   </svg>
 );
 
+export const ReviewIcon = ({ size = 26 }) => (
+  <svg viewBox="0 0 100 100" className="shrink-0" style={{ width: `${size}px`, height: `${size}px`, minWidth: `${size}px` }} fill="none">
+    <rect width="100" height="100" rx="15" fill="currentColor" fillOpacity="0.05" />
+    <rect x="16" y="16" width="68" height="68" rx="10" stroke="currentColor" strokeWidth="6" />
+    <path d="M32 38 h36 M32 54 h24" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+    <path d="M32 70 l10 8 l24 -22" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+

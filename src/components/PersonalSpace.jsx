@@ -19,6 +19,7 @@ import ProjectView from './PersonalSpace/ProjectView';
 import ProjectTaskNetwork from './PersonalSpace/ProjectTaskNetwork';
 import GanttView from './PersonalSpace/GanttView';
 import PerformanceView from './PersonalSpace/PerformanceView';
+import ReviewView from './PersonalSpace/ReviewView';
 import NeumorphicPersonalSwitcher from './buttons/NeumorphicPersonalSwitcher';
 import NeumorphicSearch from './buttons/NeumorphicSearch';
 import NeumorphicDropdown from './buttons/NeumorphicDropdown';
@@ -153,6 +154,7 @@ const PersonalSpace = () => {
   const timesheetPlusRef = useRef(null);
   const performanceRef = useRef(null);
   const performanceTimesheetRef = useRef(null);
+  const reviewRef = useRef(null);
   
   // Optimization: Date Filtering
   const [timeRange, setTimeRange] = useState('week'); // 'day' | 'week' | 'month' | 'year' | 'custom'
@@ -754,6 +756,9 @@ const PersonalSpace = () => {
       case 'performance_timesheet':
         performanceTimesheetRef.current?.exportExcel ? performanceTimesheetRef.current.exportExcel() : performanceTimesheetRef.current?.exportCSV?.();
         break;
+      case 'review':
+        reviewRef.current?.exportExcel?.();
+        break;
       case 'daily':
         exportDailyTimesheet();
         break;
@@ -871,7 +876,7 @@ const PersonalSpace = () => {
           )}
 
             {/* Time Segmented Control (New Design) */}
-            {['list', 'daily', 'project', 'timesheet', 'timesheet_plus', 'total_timesheet', 'performance_timesheet', 'gantt', 'performance', 'network'].includes(viewMode) && (
+            {['list', 'daily', 'project', 'timesheet', 'timesheet_plus', 'total_timesheet', 'performance_timesheet', 'review', 'gantt', 'performance', 'network'].includes(viewMode) && (
               <div className={`flex items-center gap-1 p-[3px] backdrop-blur-md rounded-xl shadow-inner relative shrink-0 ${
                 isDark 
                   ? 'bg-slate-950/80 border border-slate-800' 
@@ -941,7 +946,7 @@ const PersonalSpace = () => {
               <span className="text-[14px] font-black stat-val-hours">
                 {['timesheet', 'timesheet_plus', 'total_timesheet', 'performance_timesheet'].includes(viewMode)
                   ? (timesheetWeeklyStats.totalHours || 0).toFixed(1)
-                  : ((viewMode === 'daily' || viewMode === 'list') ? timesheetData?.grandTotalHours : projectTimesheetData?.grandTotalHours || 0).toFixed(2)}
+                  : ((viewMode === 'daily' || viewMode === 'list' || viewMode === 'review') ? timesheetData?.grandTotalHours : projectTimesheetData?.grandTotalHours || 0).toFixed(2)}
               </span>
             </div>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] shadow-sm">
@@ -949,7 +954,7 @@ const PersonalSpace = () => {
               <span className="text-[14px] font-black stat-val-tasks">
                 {['timesheet', 'timesheet_plus', 'total_timesheet', 'performance_timesheet'].includes(viewMode)
                   ? timesheetWeeklyStats.count
-                  : ((viewMode === 'daily' || viewMode === 'list') ? timesheetData?.grandTotalTasks : projectTimesheetData?.grandTotalTasks || 0)}
+                  : ((viewMode === 'daily' || viewMode === 'list' || viewMode === 'review') ? timesheetData?.grandTotalTasks : projectTimesheetData?.grandTotalTasks || 0)}
               </span>
             </div>
 
@@ -1285,6 +1290,26 @@ const PersonalSpace = () => {
             userTeamByName={localMaps.userTeamByName}
           />
         </div>
+      )}
+
+      {viewMode === 'review' && (
+        <ReviewView
+          ref={reviewRef}
+          filteredData={filteredData}
+          currentDate={currentDate}
+          timeRange={timeRange}
+          selectedWeeks={selectedCustomWeeks}
+          customDateRange={customDateRange}
+          getProjectColor={getProjectColor}
+          rawUsers={localMaps.rawUsers}
+          userTeamByName={localMaps.userTeamByName}
+          dashboardProjects={dashboardProjects}
+          dashboardUsers={dashboardUsers}
+          selectedTeam={localFilters.team}
+          selectedProject={localFilters.project}
+          selectedUser={localFilters.user}
+          searchQuery={localFilters.search || ''}
+        />
       )}
 
       {viewMode === 'performance_timesheet' && (

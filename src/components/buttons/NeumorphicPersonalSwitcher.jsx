@@ -1,4 +1,4 @@
-import { ListIcon, NetworkIcon, GanttIcon, DailyIcon, ProjectIcon, PerformanceIcon, TimesheetIcon, TimesheetPlusIcon, TotalTimesheetIcon, PerformanceTimesheetIcon } from './CustomIcons';
+import { ListIcon, NetworkIcon, GanttIcon, DailyIcon, ProjectIcon, PerformanceIcon, TimesheetIcon, TimesheetPlusIcon, TotalTimesheetIcon, PerformanceTimesheetIcon, ReviewIcon } from './CustomIcons';
 import PillSwitcher from './PillSwitcher';
 
 const NeumorphicPersonalSwitcher = ({ viewMode, setViewMode }) => {
@@ -12,6 +12,7 @@ const NeumorphicPersonalSwitcher = ({ viewMode, setViewMode }) => {
     { id: 'timesheet_plus', label: 'TIME SHEET(+)', icon: <TimesheetPlusIcon />, color: 'text-blue-500' },
     { id: 'total_timesheet', label: 'TOTAL TIME SHEET', icon: <TotalTimesheetIcon />, color: 'text-teal-500' },
     { id: 'performance_timesheet', label: 'PERFORMANCE TIME SHEET', icon: <PerformanceTimesheetIcon />, color: 'text-violet-500' },
+    { id: 'review', label: 'REVIEW', icon: <ReviewIcon />, color: 'text-rose-500' },
     { id: 'gantt', label: 'GANTT', icon: <GanttIcon />, color: 'text-indigo-500' }
   ];
 
